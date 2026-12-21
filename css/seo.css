@@ -198,7 +198,7 @@ body.is-expanded-menu #header.dark:not(.not-dark) #logo > a.menu-link { color: #
 .cp-guide-article section ul li::marker { color: #c77c36; }
 
 /* Sabit "Görüşme Talebi Oluştur" butonu (sağ altta, tüm sayfalarda). */
-.cp-floating-cta { position: fixed; right: 25px; bottom: 25px; z-index: 1000; animation: cp-heartbeat 10s ease infinite; }
+.cp-floating-cta { position: fixed; right: 25px; bottom: calc(25px + var(--cp-cta-lift, 0px)); z-index: 1000; animation: cp-heartbeat 10s ease infinite; }
 .cp-floating-cta a { text-decoration: none; }
 .cp-floating-cta .cp-floating-inner { display: flex; align-items: center; justify-content: center; gap: 12px; height: 60px; min-width: 210px; padding: 0 36px; background: linear-gradient(135deg, #5f6d33, #3f4922); border: 3px solid #e4d5ad; border-radius: 10px; box-shadow: 0 12px 30px rgba(63, 73, 34, 0.35), 0 0 0 1px rgba(228, 213, 173, 0.25); color: #fff; transition: transform 0.25s, box-shadow 0.25s, background 0.25s, border-color 0.25s; }
 .cp-floating-cta i { font-size: 22px; line-height: 1; }
@@ -211,7 +211,7 @@ body.is-expanded-menu #header.dark:not(.not-dark) #logo > a.menu-link { color: #
 @keyframes cp-heartbeat { 0% { transform: scale(1); } 0.6% { transform: scale(1.08); } 1.2% { transform: scale(1); } 1.8% { transform: scale(1.05); } 2.4% { transform: scale(1); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .cp-floating-cta { animation: none; } .cp-floating-cta .cp-floating-inner { transition: none; } }
 @media (max-width: 768px) {
-  .cp-floating-cta { right: 16px; bottom: 16px; }
+  .cp-floating-cta { right: 16px; bottom: calc(16px + var(--cp-cta-lift, 0px)); }
   .cp-floating-cta .cp-floating-inner { min-width: 60px; width: 60px; padding: 0; }
   .cp-floating-cta .cp-floating-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
@@ -326,4 +326,9 @@ html.cp-modal-open { overflow: hidden; }
   #footer .cp-footer-links { align-items: center; }
   #footer .cp-footer-links li,
   #footer .cp-footer-contact-item { justify-content: center; }
+}
+
+/* Telif şeridi: Unifortunately logosu masaüstünde sağ kenardan biraz içeride durur. */
+@media (min-width: 992px) {
+  #footer #copyrights .copyright-brand { margin-right: 3rem; }
 }

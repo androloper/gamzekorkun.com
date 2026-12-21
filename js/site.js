@@ -147,3 +147,22 @@ document.addEventListener('click', event => {
     try { sessionStorage.setItem('cp-modal-logo', '1'); } catch (e) {}
   }
 });
+
+// Sabit "Görüşme Talebi Oluştur" butonu sayfanın en altında telif şeridinin üstünde durur,
+// böylece şeritteki yazı ve logoların üzerine binmez.
+(() => {
+  const cta = document.querySelector('.cp-floating-cta');
+  const bar = document.getElementById('copyrights');
+  if (!cta || !bar) return;
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const lift = Math.max(0, Math.round(window.innerHeight - bar.getBoundingClientRect().top));
+    cta.style.setProperty('--cp-cta-lift', lift + 'px');
+  };
+  const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  window.addEventListener('load', schedule);
+  update();
+})();

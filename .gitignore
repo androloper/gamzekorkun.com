@@ -9,3 +9,6 @@
 # Local asset build tools; hosting uses committed static bundles.
 /node_modules/
 npm-debug.log*
+
+# Yayın paketi (sunucuya yüklenecek zip); depoya eklenmez.
+/gamzekorkun-yayin.zip
