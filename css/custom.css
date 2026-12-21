@@ -1063,7 +1063,7 @@ body:not(.is-expanded-menu) #home p {
 }
 #header a:focus-visible,
 #header button:focus-visible {
-	outline: 3px solid #a96f5a;
+	outline: 3px solid #c77c36;
 	outline-offset: 3px;
 }
 
@@ -1093,9 +1093,9 @@ body:not(.is-expanded-menu) #home p {
 }
 #footer .cp-footer-social-link:hover,
 #footer .cp-footer-social-link:focus-visible {
-	background-color: transparent;
-	border-color: #e4d5ad;
-	color: #f3efe8;
+	background-color: var(--cp-jade-deep);
+	border-color: var(--cp-jade-deep);
+	color: #fff;
 }
 #footer .cp-footer-socials {
 	flex-wrap: wrap;

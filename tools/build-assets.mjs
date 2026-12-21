@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {gzipSync} from 'node:zlib';
+import {execFileSync} from 'node:child_process';
 import {PurgeCSS} from 'purgecss';
 import postcss from 'postcss';
 import {minify} from 'terser';
@@ -11,7 +12,7 @@ const sitemap=await fs.readFile(path.join(root,'sitemap.xml'),'utf8');
 const pages=[...sitemap.matchAll(/<loc>https:\/\/gamzekorkun.com([^<]+)<\/loc>/g)].map(m=>path.join(root,m[1],'index.html'));
 pages.push(path.join(root,'404.html'));
 const sources=['css/fonts.css','style.css','css/icons/bootstrap-icons.css','demos/bubble-tea/bubble-tea.css','css/custom.css','css/seo.css'];
-const controllers=['site','approaches','contact'];
+const controllers=['site','approaches','contact','modal'];
 const content=await Promise.all([...pages,...controllers.map(n=>path.join(root,`js/${n}.js`))].map(async file=>({raw:await fs.readFile(file,'utf8'),extension:path.extname(file).slice(1)})));
 const css=await Promise.all(sources.map(async name=>{
   const ast=postcss.parse(await fs.readFile(path.join(root,name),'utf8'),{from:name});
@@ -36,9 +37,21 @@ ast.walk(node=>{
   if(['rule','atrule'].includes(node.type)){node.raws.between=node.type==='atrule' && !node.nodes?'':' ';node.raws.after='';node.raws.semicolon=false;}
 });
 ast.raws.after='';
-const builtCSS='/*! Site stylesheet: retained Canvas/Bootstrap styles and local overrides. Sources remain editable. */\n'+ast.toString();
+let builtCSS='/*! Site stylesheet: retained Canvas/Bootstrap styles and local overrides. Sources remain editable. */\n'+ast.toString();
+// İkon fontu: yalnızca sitede kullanılan ikonları içeren küçük bir kopya üretilir (orijinal dosya değişmez).
+// pyftsubset (fonttools + brotli) yoksa tam font kullanılmaya devam eder; site bozulmaz, sadece daha ağır olur.
+const iconFull='css/icons/bootstrap-icons/bootstrap-icons.woff2';
+const iconSite='css/icons/bootstrap-icons/bootstrap-icons-site.woff2';
+const iconCodepoints=[...new Set([...builtCSS.matchAll(/content:\s*"\\(f[0-9a-f]{3,4})"/g)].map(m=>'U+'+m[1]))];
+let iconReport='full';
+try{
+  if(!iconCodepoints.length)throw Error('no icons');
+  execFileSync('pyftsubset',[path.join(root,iconFull),'--unicodes='+iconCodepoints.join(','),'--flavor=woff2','--output-file='+path.join(root,iconSite)],{stdio:'pipe'});
+  builtCSS=builtCSS.split('/'+iconFull).join('/'+iconSite);
+  iconReport={icons:iconCodepoints.length,bytes:(await fs.stat(path.join(root,iconSite))).size};
+}catch(error){console.warn('Uyarı: ikon fontu küçültülemedi (pyftsubset/brotli bulunamadı). Tam ikon fontu kullanılıyor.');}
 await fs.writeFile(path.join(root,'css/site.min.css'),builtCSS);
-const report={css:{sourceBytes:css.reduce((sum,c)=>sum+Buffer.byteLength(c.raw),0),builtBytes:Buffer.byteLength(builtCSS),gzipBytes:gzipSync(builtCSS).length},javascript:{}};
+const report={icons:iconReport,css:{sourceBytes:css.reduce((sum,c)=>sum+Buffer.byteLength(c.raw),0),builtBytes:Buffer.byteLength(builtCSS),gzipBytes:gzipSync(builtCSS).length},javascript:{}};
 for(const name of controllers){
   const source=await fs.readFile(path.join(root,`js/${name}.js`),'utf8');
   const built=await minify(source,{ecma:2020,compress:{passes:2},mangle:true,format:{comments:/^!|license|copyright/i}});

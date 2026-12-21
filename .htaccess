@@ -12,6 +12,12 @@ RewriteRule ^ https://gamzekorkun.com%{REQUEST_URI} [R=301,L,NE]
 # Redirect explicit index.html requests, not Apache's internal directory index lookup.
 RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.html(?:[?\s]) [NC]
 RewriteRule ^(.*/)?index\.html$ https://gamzekorkun.com/$1 [R=301,L]
+# Kaldırılan yazılar: eski adresleri en yakın sayfaya yönlendir.
+RewriteRule ^sema-terapi/?$ https://gamzekorkun.com/psikoterapi/ [R=301,L]
+RewriteRule ^bilissel-davranisci-terapi/?$ https://gamzekorkun.com/psikoterapi/ [R=301,L]
+RewriteRule ^cift-terapisi-izmir/?$ https://gamzekorkun.com/aile-danismanligi/ [R=301,L]
+RewriteRule ^aile-danismanligi-izmir/?$ https://gamzekorkun.com/aile-danismanligi/ [R=301,L]
+RewriteRule ^kabul-ve-kararlilik-terapisi/?$ https://gamzekorkun.com/kabul-ve-adanmislik-terapisi/ [R=301,L]
 </IfModule>
 
 <IfModule mod_deflate.c>

@@ -63,3 +63,87 @@
   desktop.addEventListener('change', layout);
   layout();
 })();
+
+// Metin kopyalama koruması: e-posta, telefon ve form alanları dışında kopyalamayı engeller.
+(() => {
+  const ALLOW = '.cp-copyable, a[href^="mailto:"], a[href^="tel:"], input, textarea, select';
+  const allowed = node => {
+    const el = node && (node.nodeType === 1 ? node : node.parentElement);
+    return !!(el && el.closest(ALLOW));
+  };
+  const guard = event => {
+    const active = document.activeElement;
+    if (active && active.matches && active.matches('input, textarea, select')) return;
+    const sel = document.getSelection();
+    if (!sel || sel.isCollapsed) return;
+    if (allowed(sel.anchorNode) && allowed(sel.focusNode)) return;
+    event.preventDefault();
+  };
+  document.addEventListener('copy', guard);
+  document.addEventListener('cut', guard);
+  document.addEventListener('dragstart', event => {
+    if (!allowed(event.target)) event.preventDefault();
+  });
+})();
+
+// Telefon alanı denetimi: yalnızca rakam ve + ( ) - boşluk karakterlerine izin verir,
+// gönderimden önce geçerli bir numara olup olmadığını kontrol eder (iletişim formu + modal).
+(() => {
+  const SELECTOR = 'input[type="tel"][name="telefon"]';
+  const MESSAGE = 'Lütfen geçerli bir telefon numarası girin (ör. 0546 959 35 00 veya yurt dışı için +41 79 123 45 67).';
+
+  // 05… / 5… ile başlayan numaralar Türkiye cep formatına göre denetlenir.
+  // + veya 00 ile başlayan numaralar uluslararası (E.164: ülke kodu dahil 8–15 hane) kabul edilir.
+  // Diğer yerel yazımlar (ör. ABD 212 555 1234, İsviçre 079 123 45 67) 7–15 hane arasında kabul edilir.
+  const isValidPhone = value => {
+    const trimmed = value.trim();
+    let digits = trimmed.replace(/\D/g, '');
+    if (!digits) return false;
+    let international = trimmed.startsWith('+');
+    if (!international && digits.startsWith('00')) { digits = digits.slice(2); international = true; }
+    if (international) {
+      if (digits.startsWith('90')) return digits.length === 12;
+      return digits.length >= 8 && digits.length <= 15 && digits[0] !== '0';
+    }
+    if (digits.startsWith('05')) return digits.length === 11;
+    if (digits.startsWith('5')) return digits.length === 10;
+    return digits.length >= 7 && digits.length <= 15;
+  };
+
+  const check = input => {
+    const value = input.value;
+    input.setCustomValidity(value && !isValidPhone(value) ? MESSAGE : '');
+  };
+
+  document.addEventListener('input', event => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || !input.matches(SELECTOR)) return;
+    const cleaned = input.value.replace(/[^\d+()\-\s]/g, '').replace(/(?!^)\+/g, '');
+    if (cleaned !== input.value) {
+      const pos = Math.max(0, (input.selectionStart || 0) - (input.value.length - cleaned.length));
+      input.value = cleaned;
+      try { input.setSelectionRange(pos, pos); } catch (e) {}
+    }
+    check(input);
+  });
+
+  document.addEventListener('invalid', event => {
+    const input = event.target;
+    if (input instanceof HTMLInputElement && input.matches(SELECTOR)) {
+      if (input.validity.valueMissing) input.setCustomValidity('');
+      else check(input);
+    }
+  }, true);
+
+  // Gönderim öncesi son kontrol (yapıştırma/otomatik doldurma için)
+  document.addEventListener('submit', event => {
+    event.target.querySelectorAll?.(SELECTOR).forEach(check);
+  }, true);
+})();
+
+// Üst menüdeki "Klinik Psikolog Gamze Korkun" yazısına tıklanınca ana sayfada görüşme penceresinin açılması için işaret bırakır.
+document.addEventListener('click', event => {
+  if (event.target instanceof Element && event.target.closest('#logo a')) {
+    try { sessionStorage.setItem('cp-modal-logo', '1'); } catch (e) {}
+  }
+});

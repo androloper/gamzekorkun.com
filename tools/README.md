@@ -15,7 +15,7 @@ npm ci
 npm run build:assets
 ```
 
-Derleyici, site haritasındaki 10 sayfa ve 404 sayfasını birlikte tarar. Menü durumları, form durumları ve sertifika/eğitim kartlarının sınıfları korunur. CSS değişkenleri ve font tanımları kaldırılmaz. CSS içindeki göreli dosya yolları birleştirme sırasında doğru kök adreslerine çevrilir.
+Derleyici, site haritasındaki sayfaları ve 404 sayfasını birlikte tarar. Menü durumları, form durumları ve sertifika/eğitim kartlarının sınıfları korunur. CSS değişkenleri ve font tanımları kaldırılmaz. CSS içindeki göreli dosya yolları birleştirme sırasında doğru kök adreslerine çevrilir.
 
 Yayınlarken üretilen `css/site.min.css`, `js/site.min.js`, `js/approaches.min.js` ve `js/contact.min.js` dosyalarıyla birlikte `js/vendor` dizinini yükleyin. Değişen dosyaların tarayıcı önbelleğinde kalmaması için HTML içindeki `?v=` sürümünü güncelleyin. `node_modules` klasörünü hosting'e yüklemek gerekmez.
 
