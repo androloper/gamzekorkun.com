@@ -835,9 +835,6 @@ html {
 	object-position: 74% center;
 }
 /* Tarayıcı kontrolleri: kart okunabilirliği ve mobil görünüm. */
-#psikoterapi-yaklasimlari {
-	scroll-margin-top: 80px;
-}
 #psikoterapi-yaklasimlari .cp-section-sub {
 	color: #536b62;
 }
@@ -899,8 +896,14 @@ html {
 }
 
 /* Hakkımda: mobil ve tablette dengeli görsel/metin akışı. */
-#hakkimda {
-	scroll-margin-top: 80px;
+/* Sabit menü yalnızca 1200px ve üzerinde var; küçülmüş yüksekliği 60px. 1px pay, araya ince çizgi girmesini önler. */
+@media (min-width: 1200px) {
+	#hakkimda,
+	#egitimler,
+	#psikoterapi-yaklasimlari,
+	#sss {
+		scroll-margin-top: 59px;
+	}
 }
 @media (max-width: 991px) {
 	#hakkimda {
@@ -1144,7 +1147,7 @@ body:not(.is-expanded-menu) #home p {
 }
 
 /* Sıkça sorulan sorular */
-#sss { background: #f3efe8; scroll-margin-top: 80px; }
+#sss { background: #f3efe8; }
 #sss .cp-section-title { color: #1a2b28; font-size: clamp(1.6rem, 3vw, 2.3rem); }
 #sss .cp-section-sub { color: #536b62; line-height: 1.75; }
 .cp-faq-list { max-width: 900px; margin-inline: auto; }

@@ -332,3 +332,37 @@ html.cp-modal-open { overflow: hidden; }
 @media (min-width: 992px) {
   #footer #copyrights .copyright-brand { margin-right: 3rem; }
 }
+
+/* Sayfalar arası geçiş perdesi: krem zemin üzerinde organik logo. Akış js/site.js ve sayfa başındaki kısa betikle yönetilir. */
+html.cp-loader::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  background: #faf1e9;
+}
+html.cp-loader::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  width: min(62vw, 320px);
+  aspect-ratio: 640 / 521;
+  margin: auto;
+  background: url("/images/logo-gecis.webp") center / contain no-repeat;
+}
+html.cp-loader-leave::before { animation: cp-loader-show 0.22s ease-out both; }
+html.cp-loader-leave::after { animation: cp-loader-show 0.3s ease-out both, cp-loader-breathe 1.7s ease-in-out both; }
+html.cp-loader-arrive::before { animation: cp-loader-hide 0.45s ease-in var(--cp-loader-left, 0ms) both; }
+html.cp-loader-arrive::after { animation: cp-loader-hide 0.35s ease-in var(--cp-loader-left, 0ms) both, cp-loader-breathe 1.7s ease-in-out var(--cp-loader-elapsed, 0ms) both; }
+@keyframes cp-loader-show { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cp-loader-hide { from { opacity: 1; visibility: visible; } to { opacity: 0; visibility: hidden; } }
+@keyframes cp-loader-breathe {
+  0% { transform: scale(0.88) rotate(-5deg); }
+  50% { transform: scale(1.03) rotate(1deg); }
+  100% { transform: scale(0.98) rotate(4deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.cp-loader-leave::after { animation: cp-loader-show 0.3s ease-out both; }
+  html.cp-loader-arrive::after { animation: cp-loader-hide 0.35s ease-in var(--cp-loader-left, 0ms) both; }
+}

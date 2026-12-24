@@ -122,5 +122,6 @@
     }
   });
 
-  window.addEventListener('load', () => setTimeout(open, OPEN_DELAY));
+  // Sayfa geçiş perdesi açıksa önce onun kapanması beklenir.
+  window.addEventListener('load', () => setTimeout(open, OPEN_DELAY + Math.max(0, (window.cpLoaderEnd || 0) - Date.now())));
 })();

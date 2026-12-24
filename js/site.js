@@ -166,3 +166,36 @@ document.addEventListener('click', event => {
   window.addEventListener('load', schedule);
   update();
 })();
+
+// Sayfalar arası geçiş: site içindeki başka bir sayfaya giden bağlantıya tıklanınca logolu perde açılır.
+// Yeni sayfa perdenin arkasında yüklenir; tıklamadan itibaren toplam süre 1,2 saniyedir (süreyi sayfa başındaki betik hesaplar).
+(() => {
+  const root = document.documentElement;
+  const KEY = 'cp-loader';
+  const FADE = 230;
+  const clear = () => root.classList.remove('cp-loader', 'cp-loader-leave', 'cp-loader-arrive');
+  const pagePath = path => path.replace(/index\.html$/, '');
+
+  if (root.classList.contains('cp-loader-arrive')) {
+    setTimeout(clear, Math.max(0, (window.cpLoaderEnd || 0) - Date.now()) + 500);
+  }
+  // Logo önceden indirilir; ilk geçişte de hemen görünür.
+  window.addEventListener('load', () => { new Image().src = '/images/logo-gecis.webp'; });
+  // Tarayıcının geri/ileri tuşuyla dönülen sayfada perde açık kalmasın.
+  window.addEventListener('pageshow', event => { if (event.persisted) clear(); });
+
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target instanceof Element && event.target.closest('a[href]');
+    if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin || pagePath(url.pathname) === pagePath(location.pathname)) return;
+    try { sessionStorage.setItem(KEY, String(Date.now())); } catch (e) { return; }
+    event.preventDefault();
+    if (root.classList.contains('cp-loader-leave')) return;
+    clear();
+    root.classList.add('cp-loader', 'cp-loader-leave');
+    setTimeout(() => { location.href = url.href; }, FADE);
+    setTimeout(clear, 10000); // Sayfa açılamazsa perde ekranda takılı kalmaz.
+  });
+})();
