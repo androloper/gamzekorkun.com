@@ -347,9 +347,9 @@ html.cp-loader::after {
   inset: 0;
   z-index: 2147483647;
   width: min(62vw, 320px);
-  aspect-ratio: 640 / 521;
+  aspect-ratio: 800 / 649;
   margin: auto;
-  background: url("/images/logo-gecis.webp") center / contain no-repeat;
+  background: url("/images/loader-logo.webp") center / contain no-repeat;
 }
 html.cp-loader-leave::before { animation: cp-loader-show 0.22s ease-out both; }
 html.cp-loader-leave::after { animation: cp-loader-show 0.3s ease-out both, cp-loader-breathe 1.7s ease-in-out both; }

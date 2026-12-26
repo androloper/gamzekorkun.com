@@ -180,7 +180,7 @@ document.addEventListener('click', event => {
     setTimeout(clear, Math.max(0, (window.cpLoaderEnd || 0) - Date.now()) + 500);
   }
   // Logo önceden indirilir; ilk geçişte de hemen görünür.
-  window.addEventListener('load', () => { new Image().src = '/images/logo-gecis.webp'; });
+  window.addEventListener('load', () => { new Image().src = '/images/loader-logo.webp'; });
   // Tarayıcının geri/ileri tuşuyla dönülen sayfada perde açık kalmasın.
   window.addEventListener('pageshow', event => { if (event.persisted) clear(); });
 
